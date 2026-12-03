@@ -1,0 +1,383 @@
+"""API interna del CMS. No renderiza HTML ni atiende al sitio público.
+
+El panel de administración es el único cliente. Cada publicación, edición de un
+ítem ya publicado o archivado regenera sitio-publico/data/contenido.json.
+"""
+
+import hashlib
+import json
+import logging
+import os
+import secrets
+import sqlite3
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from database import (
+    actualizar_item,
+    ahora_utc,
+    cambiar_estado,
+    candado_escritura,
+    conexion,
+    eliminar_item,
+    exportar_sitio_estatico,
+    guardar_idempotencia,
+    init_db,
+    insertar_item,
+    listar_items,
+    nuevo_item_id,
+    obtener_idempotencia,
+    obtener_item,
+    slug_ocupado,
+)
+from schemas import (
+    ContentCreate,
+    ContentItemOut,
+    ContentUpdate,
+    Destino,
+    ItemListOut,
+    Status,
+)
+
+logger = logging.getLogger("cms.api")
+bearer_scheme = HTTPBearer(auto_error=False, description="Token interno del panel de administración")
+TOKEN_DESARROLLO = "dev-cms-token"
+_token_avisado = False
+
+
+def cargar_env() -> None:
+    ruta = Path(__file__).resolve().parent / ".env"
+    if not ruta.is_file():
+        return
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        texto = linea.strip()
+        if not texto or texto.startswith("#") or "=" not in texto:
+            continue
+        clave, valor = texto.split("=", 1)
+        os.environ.setdefault(clave.strip(), valor.strip().strip('"').strip("'"))
+
+
+def token_configurado() -> str:
+    global _token_avisado
+    token = os.environ.get("CMS_API_TOKEN", "").strip()
+    if token:
+        return token
+    if not _token_avisado:
+        logger.warning(
+            "CMS_API_TOKEN no está definido. Se usa el token de desarrollo %r. "
+            "Defínelo en api-cms/.env antes de exponer el proceso.",
+            TOKEN_DESARROLLO,
+        )
+        _token_avisado = True
+    return TOKEN_DESARROLLO
+
+
+def no_autorizado(detalle: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=401,
+        content={"detail": detalle},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def token_de_request(request: Request) -> str | None:
+    header = request.headers.get("authorization", "")
+    if not header:
+        return None
+    esquema, _, resto = header.partition(" ")
+    if esquema.lower() != "bearer" or not resto.strip():
+        return None
+    return resto.strip()
+
+
+class AutenticacionInternaMiddleware(BaseHTTPMiddleware):
+    """Exige Bearer en /api y Idempotency-Key en la creación de contenidos."""
+
+    async def dispatch(self, request: Request, call_next):
+        if request.method == "OPTIONS":
+            return await call_next(request)
+
+        ruta = request.url.path.rstrip("/") or "/"
+        if ruta.startswith("/api/"):
+            token = token_de_request(request)
+            if token is None:
+                return no_autorizado("Falta el header Authorization con esquema Bearer")
+            if not secrets.compare_digest(token, token_configurado()):
+                return no_autorizado("Token de autorización inválido")
+
+        if request.method == "POST" and ruta == "/api/v1/items":
+            clave = request.headers.get("idempotency-key", "").strip()
+            if not clave or len(clave) > 200 or any(ord(caracter) < 32 for caracter in clave):
+                return JSONResponse(
+                    status_code=400,
+                    content={"detail": "Falta o es inválido el header Idempotency-Key"},
+                )
+
+        return await call_next(request)
+
+
+def exigir_token(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> None:
+    """Repite la comprobación para que OpenAPI documente el esquema Bearer."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise HTTPException(
+            status_code=401,
+            detail="Falta el header Authorization con esquema Bearer",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if not secrets.compare_digest(credentials.credentials, token_configurado()):
+        raise HTTPException(
+            status_code=401,
+            detail="Token de autorización inválido",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+def normalizar_item_id(item_id: str) -> str:
+    try:
+        return str(uuid.UUID(item_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="item_id debe ser un UUID válido") from exc
+
+
+def huella_cuerpo(payload: ContentCreate | ContentUpdate) -> str:
+    canonico = json.dumps(payload.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonico.encode("utf-8")).hexdigest()
+
+
+def requerir_item(conn, item_id: str) -> dict:
+    item = obtener_item(conn, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Contenido no encontrado")
+    return item
+
+
+def exportar_o_fallar() -> None:
+    try:
+        exportar_sitio_estatico()
+    except OSError as exc:
+        logger.exception("No se pudo escribir contenido.json")
+        raise HTTPException(
+            status_code=500,
+            detail="El estado se guardó, pero falló la exportación de contenido.json",
+        ) from exc
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
+cargar_env()
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+app = FastAPI(
+    title="CMS interno",
+    summary="API privada del panel de administración. No renderiza el sitio público.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+app.add_middleware(AutenticacionInternaMiddleware)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+)
+
+router_kwargs = {"dependencies": [Depends(exigir_token)]}
+
+
+@app.get("/api/v1/items", response_model=ItemListOut, tags=["items"], **router_kwargs)
+def listar(
+    destino: Destino | None = None,
+    status: Status | None = None,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> ItemListOut:
+    with conexion() as conn:
+        items, total = listar_items(
+            conn,
+            destino.value if destino else None,
+            status.value if status else None,
+            limit,
+            offset,
+        )
+    return ItemListOut(items=items, total=total, limit=limit, offset=offset)
+
+
+@app.get("/api/v1/items/{item_id}", response_model=ContentItemOut, tags=["items"], **router_kwargs)
+def obtener(item_id: str) -> dict:
+    item_id = normalizar_item_id(item_id)
+    with conexion() as conn:
+        return requerir_item(conn, item_id)
+
+
+@app.post(
+    "/api/v1/items",
+    response_model=ContentItemOut,
+    status_code=201,
+    tags=["items"],
+    responses={409: {"description": "Slug duplicado o Idempotency-Key reutilizada con otro cuerpo"}},
+    **router_kwargs,
+)
+def crear_item(
+    payload: ContentCreate,
+    idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=200),
+):
+    clave = idempotency_key.strip()
+    if not clave:
+        raise HTTPException(status_code=400, detail="Falta o es inválido el header Idempotency-Key")
+    huella = huella_cuerpo(payload)
+
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            previo = obtener_idempotencia(conn, clave)
+            if previo is not None:
+                if previo["request_hash"] != huella:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Idempotency-Key reutilizada con un cuerpo distinto",
+                    )
+                return JSONResponse(
+                    status_code=previo["status_code"],
+                    content=json.loads(previo["response_body"]),
+                )
+
+            item = {
+                "item_id": nuevo_item_id(),
+                "title": payload.title,
+                "slug": payload.slug,
+                "destino": payload.destino.value,
+                "seccion": payload.seccion.value,
+                "content": payload.content,
+                "tags": payload.tags,
+                "status": Status.BORRADOR.value,
+                "created_at": ahora_utc(),
+                "published_at": None,
+            }
+            conflicto = {"detail": "Ya existe un contenido con ese slug"}
+            if slug_ocupado(conn, payload.slug):
+                guardar_idempotencia(conn, clave, huella, 409, conflicto)
+                return JSONResponse(status_code=409, content=conflicto)
+            try:
+                insertar_item(conn, item)
+            except sqlite3.IntegrityError:
+                guardar_idempotencia(conn, clave, huella, 409, conflicto)
+                return JSONResponse(status_code=409, content=conflicto)
+
+            publico = ContentItemOut.model_validate(item).model_dump(mode="json")
+            guardar_idempotencia(conn, clave, huella, 201, publico)
+            return publico
+
+
+@app.put("/api/v1/items/{item_id}", response_model=ContentItemOut, tags=["items"], **router_kwargs)
+def actualizar(item_id: str, payload: ContentUpdate) -> dict:
+    item_id = normalizar_item_id(item_id)
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            actual = requerir_item(conn, item_id)
+            if actual["status"] == Status.ARCHIVADO.value:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Un contenido archivado es inmutable y no puede modificarse",
+                )
+            if (
+                actual["status"] == Status.PUBLICADO.value
+                and actual["destino"] == Destino.BLOG.value
+                and payload.slug != actual["slug"]
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="El slug de un artículo BLOG publicado es inmutable",
+                )
+            if actual["status"] == Status.PUBLICADO.value and not payload.content.strip():
+                raise HTTPException(
+                    status_code=422,
+                    detail="Un contenido publicado no puede quedar con content vacío",
+                )
+            if slug_ocupado(conn, payload.slug, excluir=item_id):
+                raise HTTPException(status_code=409, detail="Ya existe un contenido con ese slug")
+
+            actualizado = actualizar_item(
+                conn,
+                item_id,
+                {
+                    "title": payload.title,
+                    "slug": payload.slug,
+                    "destino": payload.destino.value,
+                    "seccion": payload.seccion.value,
+                    "content": payload.content,
+                    "tags": payload.tags,
+                },
+            )
+            estaba_publicado = actualizado["status"] == Status.PUBLICADO.value
+        if estaba_publicado:
+            exportar_o_fallar()
+        return actualizado
+
+
+@app.patch("/api/v1/items/{item_id}/publish", response_model=ContentItemOut, tags=["items"], **router_kwargs)
+def publicar(item_id: str) -> dict:
+    item_id = normalizar_item_id(item_id)
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            actual = requerir_item(conn, item_id)
+            if actual["status"] == Status.ARCHIVADO.value:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Un contenido archivado es inmutable y no puede publicarse",
+                )
+            if actual["status"] == Status.PUBLICADO.value:
+                raise HTTPException(status_code=409, detail="El contenido ya está publicado")
+            if not actual["content"].strip():
+                raise HTTPException(
+                    status_code=422,
+                    detail="No se puede publicar un contenido con content vacío",
+                )
+            actualizado = cambiar_estado(conn, item_id, Status.PUBLICADO.value, ahora_utc())
+        exportar_o_fallar()
+        return actualizado
+
+
+@app.patch("/api/v1/items/{item_id}/archive", response_model=ContentItemOut, tags=["items"], **router_kwargs)
+def archivar(item_id: str) -> dict:
+    item_id = normalizar_item_id(item_id)
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            actual = requerir_item(conn, item_id)
+            if actual["status"] == Status.ARCHIVADO.value:
+                raise HTTPException(status_code=409, detail="El contenido ya está archivado")
+            actualizado = cambiar_estado(
+                conn,
+                item_id,
+                Status.ARCHIVADO.value,
+                actual["published_at"],
+            )
+        exportar_o_fallar()
+        return actualizado
+
+
+@app.delete("/api/v1/items/{item_id}", status_code=204, tags=["items"], **router_kwargs)
+def eliminar(item_id: str) -> Response:
+    item_id = normalizar_item_id(item_id)
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            actual = requerir_item(conn, item_id)
+            if actual["status"] != Status.BORRADOR.value:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Solo se puede eliminar un contenido en estado BORRADOR",
+                )
+            eliminar_item(conn, item_id)
+    return Response(status_code=204)
