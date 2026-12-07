@@ -36,7 +36,7 @@
           "public"
         ],
         "summary": "Obtener Contenido Publico",
-        "description": "Feed JSON público de solo lectura (exclusivamente registros PUBLICADO).",
+        "description": "API de generación/hidratación de sitios estáticos (exclusivamente registros PUBLICADO).",
         "operationId": "obtener_contenido_publico_api_v1_public_contenido_json_get",
         "responses": {
           "200": {
@@ -47,6 +47,77 @@
                   "additionalProperties": true,
                   "type": "object",
                   "title": "Response Obtener Contenido Publico Api V1 Public Contenido Json Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/metrics/hit": {
+      "post": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Registrar Visita Estatica",
+        "description": "Registra una visita ligera desde los sitios estáticos públicos.",
+        "operationId": "registrar_visita_estatica_api_v1_public_metrics_hit_post",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "default": "landing",
+              "title": "Page"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Registrar Visita Estatica Api V1 Public Metrics Hit Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/metrics": {
+      "get": {
+        "tags": [
+          "metrics"
+        ],
+        "summary": "Obtener Metricas Sitio Estatico",
+        "description": "API de métricas editoriales y de consumo para los sitios estáticos.",
+        "operationId": "obtener_metricas_sitio_estatico_api_v1_public_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Obtener Metricas Sitio Estatico Api V1 Public Metrics Get"
                 }
               }
             }

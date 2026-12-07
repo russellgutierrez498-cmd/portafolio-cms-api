@@ -63,6 +63,14 @@ TOKEN_DESARROLLO = "dev-cms-token"
 USUARIO_DESARROLLO = "russell"
 CLAVE_DESARROLLO = "russell2026"
 DURACION_SESION_SEGUNDOS = 12 * 3600
+_INICIO_PROCESO = time.time()
+_METRICAS_TRAFICO: dict[str, int] = {
+    "feed_requests": 0,
+    "landing": 0,
+    "blog": 0,
+    "post": 0,
+    "cms_landing": 0,
+}
 _token_avisado = False
 
 
@@ -179,7 +187,12 @@ def token_de_request(request: Request) -> str | None:
     return resto.strip()
 
 
-RUTAS_PUBLICAS_API = {"/api/v1/auth/login", "/api/v1/public/contenido.json"}
+RUTAS_PUBLICAS_API = {
+    "/api/v1/auth/login",
+    "/api/v1/public/contenido.json",
+    "/api/v1/public/metrics",
+    "/api/v1/public/metrics/hit",
+}
 
 
 class AutenticacionInternaMiddleware(BaseHTTPMiddleware):
@@ -295,9 +308,77 @@ def healthcheck() -> dict:
 
 @app.get("/api/v1/public/contenido.json", tags=["public"])
 def obtener_contenido_publico(response: Response) -> dict:
-    """Feed JSON público de solo lectura (exclusivamente registros PUBLICADO)."""
+    """API de generación/hidratación de sitios estáticos (exclusivamente registros PUBLICADO)."""
+    _METRICAS_TRAFICO["feed_requests"] += 1
     response.headers["Cache-Control"] = "no-cache, must-revalidate"
     return obtener_documento_publico()
+
+
+@app.post("/api/v1/public/metrics/hit", status_code=202, tags=["metrics"])
+def registrar_visita_estatica(page: str = Query(default="landing", max_length=40)) -> dict:
+    """Registra una visita ligera desde los sitios estáticos públicos."""
+    clave = page.strip().lower()
+    if clave in ("landing", "blog", "post", "cms_landing"):
+        _METRICAS_TRAFICO[clave] += 1
+    return {"accepted": True, "page": clave}
+
+
+@app.get("/api/v1/public/metrics", tags=["metrics"])
+def obtener_metricas_sitio_estatico(response: Response) -> dict:
+    """API de métricas editoriales y de consumo para los sitios estáticos."""
+    response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    doc = obtener_documento_publico()
+    articulos = doc.get("articulos") or []
+    items = doc.get("items") or []
+
+    total_palabras = 0
+    total_minutos = 0
+    conteo_tags: dict[str, int] = {}
+    for item in items:
+        for tag in item.get("tags") or []:
+            conteo_tags[tag] = conteo_tags.get(tag, 0) + 1
+    for art in articulos:
+        texto = (art.get("content") or "").strip()
+        palabras = len(texto.split()) if texto else 0
+        total_palabras += palabras
+        total_minutos += max(1, (palabras + 199) // 200) if palabras else 1
+
+    top_tags = [
+        {"tag": k, "count": v}
+        for k, v in sorted(conteo_tags.items(), key=lambda par: (-par[1], par[0].lower()))[:10]
+    ]
+    vistas_totales = sum(
+        _METRICAS_TRAFICO[k] for k in ("landing", "blog", "post", "cms_landing")
+    )
+
+    return {
+        "service": "portafolio-cms-api",
+        "generated_at": doc.get("generado_en"),
+        "uptime_seconds": int(time.time() - _INICIO_PROCESO),
+        "published_summary": {
+            "total_published_items": len(items),
+            "blog_articles": len(articulos),
+            "landing_projects": len(doc.get("proyectos") or []),
+            "landing_certifications": len(doc.get("certificaciones") or []),
+            "has_active_profile": doc.get("perfil") is not None,
+        },
+        "editorial_metrics": {
+            "total_blog_words": total_palabras,
+            "estimated_total_reading_minutes": total_minutos,
+            "unique_tags": len(conteo_tags),
+            "top_tags": top_tags,
+        },
+        "traffic_metrics": {
+            "total_pageviews": vistas_totales,
+            "public_json_feed_requests": _METRICAS_TRAFICO["feed_requests"],
+            "pageviews_by_site": {
+                "landing_portafolio": _METRICAS_TRAFICO["landing"],
+                "blog_dev": _METRICAS_TRAFICO["blog"],
+                "lector_articulos": _METRICAS_TRAFICO["post"],
+                "landing_cms": _METRICAS_TRAFICO["cms_landing"],
+            },
+        },
+    }
 
 
 @app.post("/api/v1/auth/login", response_model=SessionOut, tags=["auth"])
