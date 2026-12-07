@@ -29,7 +29,14 @@ def ruta_exportacion() -> Path:
     override = os.environ.get("CMS_EXPORT_PATH", "").strip()
     if override:
         return Path(override)
-    return Path(__file__).resolve().parent.parent / "sitio-publico" / "data" / "contenido.json"
+    hermano = Path(__file__).resolve().parent.parent / "sitio-publico"
+    if hermano.is_dir():
+        return hermano / "data" / "contenido.json"
+    return Path(__file__).resolve().parent / "data" / "contenido.json"
+
+
+def ruta_semilla() -> Path:
+    return Path(__file__).resolve().parent / "seed_contenido.json"
 
 
 def ahora_utc() -> str:
@@ -96,6 +103,64 @@ def init_db() -> None:
         )
         conn.execute("CREATE INDEX IF NOT EXISTS idx_items_status ON items(status)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_items_destino ON items(destino)")
+
+    with conexion() as conn:
+        total = conn.execute("SELECT COUNT(*) FROM items").fetchone()[0]
+    if total == 0:
+        if ruta_exportacion().is_file():
+            importar_desde_json_publico(ruta_exportacion())
+        elif ruta_semilla().is_file():
+            importar_desde_json_publico(ruta_semilla())
+            exportar_sitio_estatico()
+
+
+def importar_desde_json_publico(origen_override: Path | None = None) -> int:
+    """Importa registros desde contenido.json que aún no existan en SQLite."""
+    origen = origen_override or ruta_exportacion()
+    if not origen.is_file() and ruta_semilla().is_file():
+        origen = ruta_semilla()
+    if not origen.is_file():
+        return 0
+    try:
+        documento = json.loads(origen.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        logger.warning("No se pudo leer %s para importación inicial", origen)
+        return 0
+
+    candidatos = documento.get("items") if isinstance(documento, dict) else None
+    if not isinstance(candidatos, list) or not candidatos:
+        return 0
+
+    insertados = 0
+    with candado_escritura:
+        with conexion(escritura=True) as conn:
+            for bruto in candidatos:
+                if not isinstance(bruto, dict):
+                    continue
+                slug = str(bruto.get("slug", "")).strip()
+                item_id = str(bruto.get("item_id", "")).strip() or nuevo_item_id()
+                if not slug or slug_ocupado(conn, slug) or obtener_item(conn, item_id) is not None:
+                    continue
+                tags = bruto.get("tags")
+                insertar_item(
+                    conn,
+                    {
+                        "item_id": item_id,
+                        "title": str(bruto.get("title", "")).strip() or slug,
+                        "slug": slug,
+                        "destino": str(bruto.get("destino", Destino.BLOG.value)),
+                        "seccion": str(bruto.get("seccion", Seccion.NINGUNA.value)),
+                        "content": str(bruto.get("content", "")),
+                        "tags": tags if isinstance(tags, list) else [],
+                        "status": str(bruto.get("status", Status.PUBLICADO.value)),
+                        "created_at": str(bruto.get("created_at") or ahora_utc()),
+                        "published_at": bruto.get("published_at") or ahora_utc(),
+                    },
+                )
+                insertados += 1
+    if insertados:
+        logger.info("Importados %s contenidos iniciales desde %s", insertados, origen)
+    return insertados
 
 
 def fila_a_item(fila: sqlite3.Row) -> dict:
@@ -300,6 +365,13 @@ def _volcar_documento(documento: dict) -> Path:
     temporal.replace(destino)
     logger.info("Sitio estático exportado en %s (%s publicados)", destino, len(documento["items"]))
     return destino
+
+
+def obtener_documento_publico() -> dict:
+    """Devuelve en memoria el contrato de contenido.json (solo estado PUBLICADO)."""
+    with conexion() as conn:
+        items = _items_publicados(conn)
+    return ensamblar_documento(items)
 
 
 def exportar_sitio_estatico() -> Path:

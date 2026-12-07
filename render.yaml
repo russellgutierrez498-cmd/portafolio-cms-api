@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: portafolio-cms-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CMS_ADMIN_USER
+        value: russell
+      - key: CMS_ADMIN_PASSWORD
+        sync: false
+      - key: CMS_API_TOKEN
+        generateValue: true
+      - key: CMS_SESSION_SECRET
+        generateValue: true
+      - key: CMS_DB_PATH
+        value: ./data/cms.db
+      - key: CMS_EXPORT_PATH
+        value: ./data/contenido.json

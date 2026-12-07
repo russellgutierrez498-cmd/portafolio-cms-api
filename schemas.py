@@ -113,3 +113,37 @@ class ItemListOut(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=1, max_length=60)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class SessionOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    access_token: str
+    token_type: str = "bearer"
+    username: str
+    expires_at: str
+
+
+class SessionVerifyOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    authenticated: bool
+    username: str
+    auth_mode: str
+    expires_at: str | None = None
+
+
+class SyncOut(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    imported: int
+    exported_published: int
+    export_path: str
+

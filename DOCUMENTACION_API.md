@@ -27,16 +27,20 @@ flowchart LR
 
 ## 2. Seguridad, Autenticación e Idempotencia
 
-### 2.1 Autenticación (`Bearer Token`)
-Todas las rutas bajo `/api/` exigen el encabezado HTTP:
+### 2.1 Inicio de Sesión y Token (`Bearer`)
+El panel CMS autentica al administrador mediante **`POST /api/v1/auth/login`** enviando `{ "username", "password" }` (configurados en `api-cms/.env` mediante `CMS_ADMIN_USER` y `CMS_ADMIN_PASSWORD`). El servidor devuelve un token de sesión firmado con `HMAC-SHA256` y vigencia de 12 horas (`s1.<payload>.<firma>`).
+
+Todas las demás rutas bajo `/api/` exigen el encabezado HTTP:
 
 ```http
-Authorization: Bearer <CMS_API_TOKEN>
+Authorization: Bearer <TOKEN_SESION_O_CMS_API_TOKEN>
 ```
 
-- El token se lee desde `api-cms/.env` (`CMS_API_TOKEN`). Si no está definido, en entorno local utiliza el token de desarrollo `dev-cms-token` emitiendo una advertencia en el log.
-- La comparación se realiza en tiempo constante mediante `secrets.compare_digest`.
-- Si falta el header o el token no coincide, la API responde **`401 Unauthorized`** con el header `WWW-Authenticate: Bearer`.
+- Se aceptan tanto los tokens de sesión emitidos por `/api/v1/auth/login` como el token estático `CMS_API_TOKEN` definido en `api-cms/.env` (para uso en CLI o scripts).
+- La verificación de credenciales y firmas se realiza en tiempo constante mediante `secrets.compare_digest`.
+- `GET /api/v1/auth/me` permite verificar si una sesión almacenada sigue vigente.
+- `POST /api/v1/sync` importa ítems faltantes desde `contenido.json` (si existen) y fuerza la regeneración atómica del archivo público.
+- Si falta el header o el token es inválido/expirado, la API responde **`401 Unauthorized`** con `WWW-Authenticate: Bearer`.
 
 ### 2.2 Idempotencia en Creación (`Idempotency-Key`)
 `POST /api/v1/items` exige obligatoriamente el encabezado:

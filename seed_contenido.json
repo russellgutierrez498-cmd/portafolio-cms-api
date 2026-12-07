@@ -1,0 +1,375 @@
+{
+  "generado_en": "2026-12-06T06:01:18Z",
+  "perfil": {
+    "item_id": "811b23e4-f75d-4442-98cc-14b4e9bb210d",
+    "title": "Russell | Ingeniero en Software",
+    "slug": "russell-perfil",
+    "destino": "LANDING",
+    "seccion": "PERFIL",
+    "content": "Soy estudiante de Ingeniería en Software en la Universidad Politécnica de Chiapas. Me apasiona llevar ideas complejas a la realidad, desarrollando desde algoritmos enfocados en probabilidad y estadística, hasta plataformas web robustas para el sector salud. Mi objetivo es crear software eficiente que conecte bases de datos sólidas con interfaces visualmente intuitivas.",
+    "tags": [
+      "C",
+      "C++",
+      "Java",
+      "Python"
+    ],
+    "status": "PUBLICADO",
+    "created_at": "2026-02-17T10:00:00Z",
+    "published_at": "2026-02-17T10:05:00Z"
+  },
+  "proyectos": [
+    {
+      "item_id": "039fe916-9947-4c02-95ef-5909db59a81c",
+      "title": "AppWeb enfocada en Análisis Estadístico utilizando el teorema de Bayes",
+      "slug": "appweb-analisis-estadistico-bayes",
+      "destino": "LANDING",
+      "seccion": "PROYECTO",
+      "content": "Aplicación web interactiva para análisis estadístico y pruebas de hipótesis (Z-Test). Desarrollada con Streamlit. Incluye un asistente de interpretación basado en la API de Google Gemini 2.5 Flash.",
+      "tags": [
+        "Visual Studio Code",
+        "Python",
+        "GitHub"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-11-10T15:00:00Z",
+      "published_at": "2025-11-10T15:10:00Z"
+    },
+    {
+      "item_id": "445a9848-a4de-4386-8bd5-4777197f1c02",
+      "title": "VitalDent",
+      "slug": "vitaldent",
+      "destino": "LANDING",
+      "seccion": "PROYECTO",
+      "content": "Sistema de gestión para clínicas dentales, con funcionalidades para agendamiento de citas, gestión de pacientes y generación de informes.",
+      "tags": [
+        "Visual Studio Code",
+        "Java",
+        "MySQL",
+        "AWS"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-10-05T12:00:00Z",
+      "published_at": "2025-10-05T12:15:00Z"
+    }
+  ],
+  "eventos": [
+    {
+      "item_id": "5ff8c98b-b01c-4852-89ec-9684c4c8dac8",
+      "title": "Global Tech Hackathon 2025",
+      "slug": "global-tech-hackathon-2025",
+      "destino": "LANDING",
+      "seccion": "EVENTO",
+      "content": "Participación en equipo para el desarrollo de una solución MVP orientada a la optimización de recursos energéticos utilizando IA.",
+      "tags": [
+        "Hackathon",
+        "IA",
+        "MVP"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-09-20T18:00:00Z",
+      "published_at": "2025-09-20T18:30:00Z"
+    },
+    {
+      "item_id": "21697e64-fd9c-4bb8-822f-1203a4a3d0c3",
+      "title": "Speaker en DevFest",
+      "slug": "speaker-en-devfest",
+      "destino": "LANDING",
+      "seccion": "EVENTO",
+      "content": "Charla técnica impartida sobre optimización de bundles en frameworks de frontend modernos y su impacto en Core Web Vitals.",
+      "tags": [
+        "Tech Talk",
+        "Frontend",
+        "Core Web Vitals"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-08-14T17:00:00Z",
+      "published_at": "2025-08-14T17:20:00Z"
+    }
+  ],
+  "certificaciones": [
+    {
+      "item_id": "985607f3-fee4-48aa-b885-6a19f8aa39e2",
+      "title": "Operating Systems Basics",
+      "slug": "operating-systems-basics-cisco",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Cisco — Fecha de obtención: 17/02/2026",
+      "tags": [
+        "Cisco",
+        "Sistemas Operativos",
+        "17/02/2026"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-02-17T09:00:00Z",
+      "published_at": "2026-02-17T09:05:00Z"
+    },
+    {
+      "item_id": "d8c86f20-9496-4b63-b9d1-4bbfc99e48e1",
+      "title": "AWS Academy Graduate - Cloud Foundations - Training Badge",
+      "slug": "aws-academy-cloud-foundations",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Amazon Web Services (AWS) — Fecha de obtención: 28/11/2025",
+      "tags": [
+        "AWS",
+        "Cloud",
+        "28/11/2025"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-11-28T14:00:00Z",
+      "published_at": "2025-11-28T14:05:00Z"
+    },
+    {
+      "item_id": "5a13ba13-7935-47ff-8862-641e2828e157",
+      "title": "Networking Basics",
+      "slug": "networking-basics-cisco",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Cisco — Fecha de obtención: 24/10/2025",
+      "tags": [
+        "Cisco",
+        "Redes",
+        "24/10/2025"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-10-24T14:00:00Z",
+      "published_at": "2025-10-24T14:05:00Z"
+    }
+  ],
+  "articulos": [
+    {
+      "item_id": "a3fc8c13-9518-4dd5-acf9-d9e08cf74910",
+      "title": "Arquitectura desacoplada para un portafolio: FastAPI + sitio estático",
+      "slug": "arquitectura-desacoplada-fastapi-sitio-estatico",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "Construir un portafolio personal no debería obligarte a editar HTML manualmente cada vez que quieres publicar un proyecto o un artículo nuevo, pero tampoco siempre necesitas un servidor dinámico expuesto a internet.\n\n## El enfoque: CMS privado y salida estática\n\nEn este proyecto separé la responsabilidad en dos piezas muy claras:\n\n- **API interna con FastAPI y SQLite (`api-cms`)**: gestiona borradores, validaciones de esquema, idempotencia y transiciones de estado (`BORRADOR`, `PUBLICADO`, `ARCHIVADO`).\n- **Sitio público estático (`sitio-publico`)**: solo consume `data/contenido.json`, un archivo regenerado de forma atómica cada vez que se publica, edita o archiva contenido.\n\n## ¿Por qué exportar un único JSON?\n\n1. **Cero dependencias en producción**: la landing y el blog se sirven como archivos estáticos puros.\n2. **Seguridad por diseño**: la base de datos y el panel administrativo nunca quedan expuestos.\n3. **Consistencia**: un contenido archivado desaparece automáticamente del JSON público en la siguiente exportación.\n\n> La simplicidad operativa suele ganar a largo plazo: menos superficie de ataque y despliegues instantáneos.\n\n```python\ndef exportar_sitio_estatico():\n    items = _items_publicados(conn)\n    return _volcar_documento(ensamblar_documento(items))\n```\n\nEn las siguientes iteraciones conectaré el panel administrativo para gestionar entradas directamente desde el navegador.",
+      "tags": [
+        "Python",
+        "FastAPI",
+        "Arquitectura",
+        "SQLite"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-11-28T16:00:00Z",
+      "published_at": "2026-11-28T16:30:00Z"
+    },
+    {
+      "item_id": "5bf30ee6-704f-4874-89d0-a645ffcb7943",
+      "title": "Integrando el teorema de Bayes y Gemini 2.5 Flash en Streamlit",
+      "slug": "teorema-de-bayes-y-gemini-en-streamlit",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "Cuando desarrollé la aplicación web de análisis estadístico, el reto principal no fue calcular probabilidades posteriores ni pruebas `Z-Test`, sino lograr que el usuario entendiera qué significaban los resultados en un contexto práctico.\n\n## Del cálculo puro a la interpretación asistida\n\nMuchas herramientas estadísticas devuelven un `p-value` o una probabilidad condicional sin explicar las suposiciones detrás del resultado. Para resolverlo dividí el flujo en dos capas:\n\n- **Motor determinista en Python**: valida entradas, calcula la probabilidad posterior con Bayes y ejecuta la prueba de hipótesis.\n- **Asistente de interpretación con Gemini 2.5 Flash**: recibe los valores ya calculados para redactar una explicación clara en lenguaje natural.\n\n## Lecciones aprendidas\n\n1. Nunca delegar el cálculo numérico al modelo de lenguaje; el código debe ser la fuente de verdad.\n2. Validar rangos de probabilidad (`0 <= p <= 1`) antes de renderizar gráficos evita errores silenciosos.\n3. Streamlit permite iterar interfaces de datos en horas sin sacrificar claridad.\n\nCombinar estadística clásica con asistentes de interpretación bien acotados abre la puerta a herramientas educativas mucho más accesibles.",
+      "tags": [
+        "Python",
+        "Streamlit",
+        "Estadística",
+        "Gemini"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-10-18T19:00:00Z",
+      "published_at": "2026-10-18T19:20:00Z"
+    },
+    {
+      "item_id": "6f101352-e486-439a-87c8-c21b5d4df9a4",
+      "title": "Modelado de datos y citas médicas en VitalDent con Java y MySQL",
+      "slug": "modelado-de-datos-vitaldent-java-mysql",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "En sistemas orientados al sector salud como **VitalDent**, un error en la integridad de los datos puede traducirse en citas empalmadas o historiales incompletos. Diseñar bien el esquema relacional desde el inicio ahorra semanas de correcciones.\n\n## Decisiones clave en MySQL y AWS\n\n- **Separación entre pacientes, odontólogos y citas**: evita duplicar información de contacto en cada consulta.\n- **Estados explícitos de cita**: distinguir entre programada, confirmada, atendida y cancelada simplifica la generación de informes.\n- **Respaldos y despliegue en AWS**: apoyarme en lo aprendido en AWS Academy facilitó estructurar el entorno de base de datos.\n\n```sql\nCREATE INDEX idx_citas_fecha_doctor\nON citas (doctor_id, fecha_hora);\n```\n\nDiseñar pensando primero en las consultas críticas del negocio hace que tanto el backend en Java como la interfaz de usuario se mantengan predecibles y rápidos.",
+      "tags": [
+        "Java",
+        "MySQL",
+        "AWS",
+        "Bases de Datos"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-09-12T14:00:00Z",
+      "published_at": "2026-09-12T14:30:00Z"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "a3fc8c13-9518-4dd5-acf9-d9e08cf74910",
+      "title": "Arquitectura desacoplada para un portafolio: FastAPI + sitio estático",
+      "slug": "arquitectura-desacoplada-fastapi-sitio-estatico",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "Construir un portafolio personal no debería obligarte a editar HTML manualmente cada vez que quieres publicar un proyecto o un artículo nuevo, pero tampoco siempre necesitas un servidor dinámico expuesto a internet.\n\n## El enfoque: CMS privado y salida estática\n\nEn este proyecto separé la responsabilidad en dos piezas muy claras:\n\n- **API interna con FastAPI y SQLite (`api-cms`)**: gestiona borradores, validaciones de esquema, idempotencia y transiciones de estado (`BORRADOR`, `PUBLICADO`, `ARCHIVADO`).\n- **Sitio público estático (`sitio-publico`)**: solo consume `data/contenido.json`, un archivo regenerado de forma atómica cada vez que se publica, edita o archiva contenido.\n\n## ¿Por qué exportar un único JSON?\n\n1. **Cero dependencias en producción**: la landing y el blog se sirven como archivos estáticos puros.\n2. **Seguridad por diseño**: la base de datos y el panel administrativo nunca quedan expuestos.\n3. **Consistencia**: un contenido archivado desaparece automáticamente del JSON público en la siguiente exportación.\n\n> La simplicidad operativa suele ganar a largo plazo: menos superficie de ataque y despliegues instantáneos.\n\n```python\ndef exportar_sitio_estatico():\n    items = _items_publicados(conn)\n    return _volcar_documento(ensamblar_documento(items))\n```\n\nEn las siguientes iteraciones conectaré el panel administrativo para gestionar entradas directamente desde el navegador.",
+      "tags": [
+        "Python",
+        "FastAPI",
+        "Arquitectura",
+        "SQLite"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-11-28T16:00:00Z",
+      "published_at": "2026-11-28T16:30:00Z"
+    },
+    {
+      "item_id": "5bf30ee6-704f-4874-89d0-a645ffcb7943",
+      "title": "Integrando el teorema de Bayes y Gemini 2.5 Flash en Streamlit",
+      "slug": "teorema-de-bayes-y-gemini-en-streamlit",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "Cuando desarrollé la aplicación web de análisis estadístico, el reto principal no fue calcular probabilidades posteriores ni pruebas `Z-Test`, sino lograr que el usuario entendiera qué significaban los resultados en un contexto práctico.\n\n## Del cálculo puro a la interpretación asistida\n\nMuchas herramientas estadísticas devuelven un `p-value` o una probabilidad condicional sin explicar las suposiciones detrás del resultado. Para resolverlo dividí el flujo en dos capas:\n\n- **Motor determinista en Python**: valida entradas, calcula la probabilidad posterior con Bayes y ejecuta la prueba de hipótesis.\n- **Asistente de interpretación con Gemini 2.5 Flash**: recibe los valores ya calculados para redactar una explicación clara en lenguaje natural.\n\n## Lecciones aprendidas\n\n1. Nunca delegar el cálculo numérico al modelo de lenguaje; el código debe ser la fuente de verdad.\n2. Validar rangos de probabilidad (`0 <= p <= 1`) antes de renderizar gráficos evita errores silenciosos.\n3. Streamlit permite iterar interfaces de datos en horas sin sacrificar claridad.\n\nCombinar estadística clásica con asistentes de interpretación bien acotados abre la puerta a herramientas educativas mucho más accesibles.",
+      "tags": [
+        "Python",
+        "Streamlit",
+        "Estadística",
+        "Gemini"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-10-18T19:00:00Z",
+      "published_at": "2026-10-18T19:20:00Z"
+    },
+    {
+      "item_id": "6f101352-e486-439a-87c8-c21b5d4df9a4",
+      "title": "Modelado de datos y citas médicas en VitalDent con Java y MySQL",
+      "slug": "modelado-de-datos-vitaldent-java-mysql",
+      "destino": "BLOG",
+      "seccion": "NINGUNA",
+      "content": "En sistemas orientados al sector salud como **VitalDent**, un error en la integridad de los datos puede traducirse en citas empalmadas o historiales incompletos. Diseñar bien el esquema relacional desde el inicio ahorra semanas de correcciones.\n\n## Decisiones clave en MySQL y AWS\n\n- **Separación entre pacientes, odontólogos y citas**: evita duplicar información de contacto en cada consulta.\n- **Estados explícitos de cita**: distinguir entre programada, confirmada, atendida y cancelada simplifica la generación de informes.\n- **Respaldos y despliegue en AWS**: apoyarme en lo aprendido en AWS Academy facilitó estructurar el entorno de base de datos.\n\n```sql\nCREATE INDEX idx_citas_fecha_doctor\nON citas (doctor_id, fecha_hora);\n```\n\nDiseñar pensando primero en las consultas críticas del negocio hace que tanto el backend en Java como la interfaz de usuario se mantengan predecibles y rápidos.",
+      "tags": [
+        "Java",
+        "MySQL",
+        "AWS",
+        "Bases de Datos"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-09-12T14:00:00Z",
+      "published_at": "2026-09-12T14:30:00Z"
+    },
+    {
+      "item_id": "811b23e4-f75d-4442-98cc-14b4e9bb210d",
+      "title": "Russell | Ingeniero en Software",
+      "slug": "russell-perfil",
+      "destino": "LANDING",
+      "seccion": "PERFIL",
+      "content": "Soy estudiante de Ingeniería en Software en la Universidad Politécnica de Chiapas. Me apasiona llevar ideas complejas a la realidad, desarrollando desde algoritmos enfocados en probabilidad y estadística, hasta plataformas web robustas para el sector salud. Mi objetivo es crear software eficiente que conecte bases de datos sólidas con interfaces visualmente intuitivas.",
+      "tags": [
+        "C",
+        "C++",
+        "Java",
+        "Python"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-02-17T10:00:00Z",
+      "published_at": "2026-02-17T10:05:00Z"
+    },
+    {
+      "item_id": "985607f3-fee4-48aa-b885-6a19f8aa39e2",
+      "title": "Operating Systems Basics",
+      "slug": "operating-systems-basics-cisco",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Cisco — Fecha de obtención: 17/02/2026",
+      "tags": [
+        "Cisco",
+        "Sistemas Operativos",
+        "17/02/2026"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2026-02-17T09:00:00Z",
+      "published_at": "2026-02-17T09:05:00Z"
+    },
+    {
+      "item_id": "d8c86f20-9496-4b63-b9d1-4bbfc99e48e1",
+      "title": "AWS Academy Graduate - Cloud Foundations - Training Badge",
+      "slug": "aws-academy-cloud-foundations",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Amazon Web Services (AWS) — Fecha de obtención: 28/11/2025",
+      "tags": [
+        "AWS",
+        "Cloud",
+        "28/11/2025"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-11-28T14:00:00Z",
+      "published_at": "2025-11-28T14:05:00Z"
+    },
+    {
+      "item_id": "039fe916-9947-4c02-95ef-5909db59a81c",
+      "title": "AppWeb enfocada en Análisis Estadístico utilizando el teorema de Bayes",
+      "slug": "appweb-analisis-estadistico-bayes",
+      "destino": "LANDING",
+      "seccion": "PROYECTO",
+      "content": "Aplicación web interactiva para análisis estadístico y pruebas de hipótesis (Z-Test). Desarrollada con Streamlit. Incluye un asistente de interpretación basado en la API de Google Gemini 2.5 Flash.",
+      "tags": [
+        "Visual Studio Code",
+        "Python",
+        "GitHub"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-11-10T15:00:00Z",
+      "published_at": "2025-11-10T15:10:00Z"
+    },
+    {
+      "item_id": "5a13ba13-7935-47ff-8862-641e2828e157",
+      "title": "Networking Basics",
+      "slug": "networking-basics-cisco",
+      "destino": "LANDING",
+      "seccion": "CERTIFICACION",
+      "content": "Cisco — Fecha de obtención: 24/10/2025",
+      "tags": [
+        "Cisco",
+        "Redes",
+        "24/10/2025"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-10-24T14:00:00Z",
+      "published_at": "2025-10-24T14:05:00Z"
+    },
+    {
+      "item_id": "445a9848-a4de-4386-8bd5-4777197f1c02",
+      "title": "VitalDent",
+      "slug": "vitaldent",
+      "destino": "LANDING",
+      "seccion": "PROYECTO",
+      "content": "Sistema de gestión para clínicas dentales, con funcionalidades para agendamiento de citas, gestión de pacientes y generación de informes.",
+      "tags": [
+        "Visual Studio Code",
+        "Java",
+        "MySQL",
+        "AWS"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-10-05T12:00:00Z",
+      "published_at": "2025-10-05T12:15:00Z"
+    },
+    {
+      "item_id": "5ff8c98b-b01c-4852-89ec-9684c4c8dac8",
+      "title": "Global Tech Hackathon 2025",
+      "slug": "global-tech-hackathon-2025",
+      "destino": "LANDING",
+      "seccion": "EVENTO",
+      "content": "Participación en equipo para el desarrollo de una solución MVP orientada a la optimización de recursos energéticos utilizando IA.",
+      "tags": [
+        "Hackathon",
+        "IA",
+        "MVP"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-09-20T18:00:00Z",
+      "published_at": "2025-09-20T18:30:00Z"
+    },
+    {
+      "item_id": "21697e64-fd9c-4bb8-822f-1203a4a3d0c3",
+      "title": "Speaker en DevFest",
+      "slug": "speaker-en-devfest",
+      "destino": "LANDING",
+      "seccion": "EVENTO",
+      "content": "Charla técnica impartida sobre optimización de bundles en frameworks de frontend modernos y su impacto en Core Web Vitals.",
+      "tags": [
+        "Tech Talk",
+        "Frontend",
+        "Core Web Vitals"
+      ],
+      "status": "PUBLICADO",
+      "created_at": "2025-08-14T17:00:00Z",
+      "published_at": "2025-08-14T17:20:00Z"
+    }
+  ]
+}
